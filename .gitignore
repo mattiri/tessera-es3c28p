@@ -1,0 +1,8 @@
+# Zugangsdaten und Schlüssel gehören nicht ins Repository.
+secrets.yaml
+
+# Build-Ordner, virtuelle Umgebung und Protokolle von ESPHome.
+.esphome/
+.venv/
+*.log
+.DS_Store

@@ -1,0 +1,91 @@
+# Tessera-Firmware fuer ein LCDWIKI / diymore ES3C28P (2,8 Zoll, ESP32-S3, ILI9341V, FT6336G-Touch).
+#
+# Basis ist das offizielle Tessera-Profil "Guition 4 Zoll" (packages/guition.yaml vom aktuellen main-Zweig):
+# gleicher Chip (ESP32-S3), gleicher Speicher (16 MB Flash, 8 MB PSRAM), kapazitiver Touch, dimmbare
+# Hintergrundbeleuchtung. Die Datei esp-screen-kinderzimmer.local.yaml wird danach geladen und ersetzt die Hardware
+# des Guition-Profils durch die des ES3C28P. Die Werte stammen aus dem Tessera-Pull Request #485.
+#
+# Gebaut mit ESPHome 2026.11.2 (Tessera verlangt mindestens 2026.11.1):
+#   esphome config  esp-screen-kinderzimmer.yaml     Konfiguration pruefen
+#   esphome compile esp-screen-kinderzimmer.yaml     Firmware bauen
+#   esphome run     esp-screen-kinderzimmer.yaml     bauen und auf das Board schreiben
+#
+# Bekannte Eigenheiten dieser Kombination (ungeprueft):
+#  - Tessera und Home Assistant kennen das Board nicht und behandeln es als "Guition 4 Zoll".
+#  - Kacheln mit Kamerabildern nicht verwenden: das 240 x 320 grosse Display hat dafuer keinen Platz.
+#  - Keine Standby-Taste, die RGB-LED des Boards und der MicroSD-Slot sind nicht angebunden.
+
+substitutions:
+  DEVICE_NAME: "esp-screen-kinderzimmer"
+  DEVICE_FRIENDLY_NAME: "Kinderzimmer"
+  LANGUAGE: "de"
+  # Welches Board der Bildschirm Home Assistant und Tessera meldet (er zeigt es im Sensor "Screen board").
+  # Tessera bietet das Voice-Assistent-Plugin und seine Kachel nur fuer Boards an, die laut seiner Liste ein
+  # Mikrofon, einen Lautsprecher und einen Mediaplayer haben. Das ES3C28P steht nicht in dieser Liste, das
+  # Guition 4 Zoll (die Basis dieser Firmware) hat kein Mikrofon. Deshalb meldet sich der Bildschirm als
+  # Waveshare P4 4 Zoll (720 x 720), das ist das kleinste Board der Liste mit Mikrofon und Lautsprecher.
+  # Folge: Tessera geht im Editor von einem groesseren, quadratischen Display aus; die Vorschau entspricht
+  # deshalb nicht dem echten 2,8-Zoll-Display. Raster bei 2 Spalten und 3 Zeilen lassen.
+  # Zurueck auf "guition", sobald das ES3C28P offiziell in Tessera aufgenommen ist.
+  BOARD_ID: "wavesharep4"
+
+  # Das Display: 240 x 320 Pixel, 2,8 Zoll. Legt das Raster und die Groesse aller Elemente fest
+  # (die gleichen Werte wie beim CYD 2,8 Zoll, der dieselbe Glasgroesse hat).
+  PANEL_W: "240"
+  PANEL_H: "320"
+  DISPLAY_DPI: "143"
+  ROTATION_LANDSCAPE: "90"          # liegend wird das Panel um 90 Grad gedreht (320 x 240)
+  GRID_COLS: "2"                    # Kachelraster liegend: 2 Spalten, 3 Zeilen
+  GRID_ROWS: "3"
+  GRID_COLS_PORTRAIT: "1"           # Kachelraster stehend: 1 Spalte, 4 Zeilen
+  GRID_ROWS_PORTRAIT: "4"
+
+  # Der ES8311-Codec fuer Mikrofon und Lautsprecher: er sitzt mit dem Touch-Controller auf einem I2C-Bus.
+  AUDIO_I2C: "touch_bus"
+  AUDIO_MCLK_PIN: GPIO4
+  AUDIO_BCLK_PIN: GPIO5
+  AUDIO_LRCLK_PIN: GPIO7
+  AUDIO_DOUT_PIN: GPIO8             # zum Codec (Lautsprecher)
+  AUDIO_DIN_PIN: GPIO6              # vom Codec (Mikrofon)
+  AUDIO_TRANSPORT: "i2s"            # ohne Echo-Unterdrueckung, so wurde es auf dem Board getestet
+  # Der Verstaerker schaltet ein, solange GPIO1 low ist.
+  AUDIO_AMPLIFIER_PIN: {number: GPIO1, inverted: true}
+
+packages:
+  tessera:
+    url: https://github.com/MaxGramser/homeassistant_espscreen
+    ref: main
+    refresh: 1h
+    files:
+      - packages/guition.yaml                            # das Tessera-Grundprofil (Kern + Board)
+      - packages/hardware/parts/es8311-voice.yaml        # Mikrofon und Lautsprecher ueber den ES8311
+      - packages/hardware/parts/amplifier.yaml           # der Lautsprecher-Verstaerker
+  local_overrides: !include esp-screen-kinderzimmer.local.yaml  # die Hardware des ES3C28P
+  tessera_plugins: !include esp-screen-kinderzimmer.plugins.yaml # der Voice-Assistent (plugins/voice_assist)
+
+esphome:
+  name: "esp-screen-kinderzimmer"
+  friendly_name: "Kinderzimmer"
+
+# ---------------------------------------------------------------------------
+# Verbindung (Zugangsdaten aus secrets.yaml in diesem Ordner)
+# ---------------------------------------------------------------------------
+
+api:
+  encryption:
+    key: !secret esp_screen_kinderzimmer__encryption_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # Netzbetrieb: das WLAN nie in den Sparmodus, damit Home Assistant sofort erreicht wird.
+  power_save_mode: none
+  ap:
+    ssid: "Tessera ${DEVICE_FRIENDLY_NAME}"
+    password: !secret esp_screen_kinderzimmer__ap_password
+
+captive_portal:

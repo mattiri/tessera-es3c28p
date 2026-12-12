@@ -1,0 +1,34 @@
+# Plugins fuer den ES3C28P, so eingebunden wie Tessera es einbindet: jedes Plugin als Paket aus dem offiziellen
+# Tessera-Plugin-Verzeichnis, festgelegt auf einen Stand.
+#
+# Was die Plugins brauchen, bringt die Firmware dieses Bildschirms mit (Lautsprecher, Mikrofon, Mediaplayer).
+# Tessera verwaltet diese Datei bei diesem Bildschirm nicht von selbst, weil das Board nicht in seiner Liste steht.
+
+packages:
+  plugin_voice_assist:
+    url: https://github.com/maxgramser/tessera-plugins
+    ref: f6687c864a3e9e7454d0a84c6dbae76ce878b8ff  # voice_assist 0.6.0
+    refresh: never
+    files:
+      - path: plugins/voice_assist/plugin.yaml
+  # Ein kurzer, leiser Klick beim Antippen, mit eigener Einstellung (Schalter "Tap sound").
+  plugin_tap_sound:
+    url: https://github.com/maxgramser/tessera-plugins
+    ref: f6687c864a3e9e7454d0a84c6dbae76ce878b8ff  # tap_sound 0.2.1
+    refresh: never
+    files:
+      - path: plugins/tap_sound/plugin.yaml
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/maxgramser/tessera-plugins
+      ref: f6687c864a3e9e7454d0a84c6dbae76ce878b8ff
+      path: plugins/voice_assist/components
+    refresh: never
+  - source:
+      type: git
+      url: https://github.com/maxgramser/tessera-plugins
+      ref: f6687c864a3e9e7454d0a84c6dbae76ce878b8ff
+      path: plugins/tap_sound/components
+    refresh: never

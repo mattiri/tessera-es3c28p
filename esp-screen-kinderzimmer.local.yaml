@@ -1,0 +1,75 @@
+# Hardware-Ueberschreibungen fuer esp-screen-kinderzimmer.yaml (LCDWIKI / diymore ES3C28P).
+#
+# ESPHome laedt diese Datei als Paket NACH dem Tessera-Profil "Guition 4 Zoll". Deshalb koennen hier
+# einzelne Bauteile des Guition-Profils gezielt geaendert (!extend) oder entfernt (!remove) werden.
+# Die Werte stammen aus dem Tessera-Pull Request #485.
+
+# Display-Bus
+spi:
+  id: lcd
+  clk_pin: GPIO12
+  mosi_pin: GPIO11
+  miso_pin: GPIO13
+
+# I2C-Bus fuer den Touch-Controller (FT6336G, 0x38) und den Codec (ES8311, 0x18).
+# 100 kHz: bei 400 kHz meldete der Touch falsche Koordinaten.
+i2c:
+  sda: GPIO16
+  scl: GPIO15
+  scan: true
+  frequency: 100kHz
+
+# Hintergrundbeleuchtung
+output:
+  - id: !extend gpio_backlight_pwm
+    pin: GPIO45
+
+# Touch: kapazitiv statt Widerstands-Touch. Kein reset_pin (GPIO18): danach startet der Treiber nicht.
+touchscreen:
+  - id: !remove ts_touch
+  - platform: ft63x6
+    id: ts_touch
+    i2c_id: touch_bus
+    display: my_display
+    interrupt_pin: GPIO17
+    update_interval: 20ms
+    # Wie die Achsen des Touch-Panels zu den Pixeln des Displays liegen (steht sonst im Tessera-Kern).
+    transform:
+      swap_xy: ${TOUCH_SWAP_XY}
+      mirror_x: ${TOUCH_MIRROR_X}
+      mirror_y: ${TOUCH_MIRROR_Y}
+    # Die drei Regeln, mit denen Tessera jeden Kontakt an seine eigene Auswertung weitergibt (Kachel-Aktionen,
+    # Seitenleiste, Wischen). Sie stehen eigentlich in features/capacitive-touch.yaml und haengen am Touch-Baustein
+    # des Guition-Profils; weil dieser hier ersetzt wird, muessen sie an dem neuen stehen.
+    on_touch:
+      - lambda: 'runtime_tiles::touch_input::pressed(touch.x, touch.y, touch.id, id(calibration_active));'
+    on_update:
+      - lambda: 'for (const auto &point : touches) runtime_tiles::touch_input::moved(point.x, point.y, point.id, point.state);'
+    on_release:
+      - lambda: 'runtime_tiles::touch_input::released();'
+
+# Display: ILI9341 ueber SPI statt ST7701S ueber den RGB-Parallelbus.
+# Das Panel braucht invertierte Farben und die Farbordnung bgr.
+# Der Display-Reset haengt am Reset des Chips, daher kein reset_pin.
+display:
+  - id: !remove my_display
+  - platform: mipi_spi
+    id: my_display
+    model: ILI9341
+    spi_id: lcd
+    data_rate: 40MHz
+    cs_pin: GPIO10
+    dc_pin: GPIO46
+    invert_colors: true
+    color_order: bgr
+    update_interval: never
+    auto_clear_enabled: false
+    dimensions:
+      width: 240
+      height: 320
+
+# Die Meldungen des Bildschirms ueber den USB-Anschluss ausgeben (USB-C des Boards), statt ueber die
+# Serien-Pins, die das Guition-Profil nutzt. So sind die Start-Meldungen am Computer lesbar:
+#   esphome logs esp-screen-kinderzimmer.yaml --device /dev/cu.usbmodemXXXX
+logger:
+  hardware_uart: USB_SERIAL_JTAG
