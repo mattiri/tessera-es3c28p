@@ -41,8 +41,11 @@ Geprüft an einem Board mit ESPHome 2026.11.2:
   2,8-Zoll-Display. Das Raster bei 2 Spalten und 3 Zeilen lassen.
 - **Keine Kacheln mit Kamerabildern.** Das Display ist dafür zu klein.
 - **Nicht angebunden:** die BOOT-Taste als Standby-Taste, die RGB-LED und der MicroSD-Slot.
-- **Kein Bluetooth-Proxy.** Er ließ sich zwar starten, ließ aber im Test nur noch etwa 37 KB statt
-  etwa 143 KB Arbeits-Speicher im Chip frei. Davon ist abzuraten, wie auch die Anleitung des Plugins.
+- **Bluetooth-Proxy, standardmäßig ausgeschaltet.** Er ist in die Firmware eingebaut und lässt sich am Gerät mit
+  dem Schalter **Bluetooth proxy** einschalten. Die Anleitung des Plugins sieht ihn nur für Boards mit ESP32-P4 vor.
+  Auf diesem Board (ESP32-S3) blieben im Test mit ausgeschaltetem Proxy nach dem Start rund 46 KB Arbeits-speicher
+  im Chip frei. Beim Start der Spracherkennung sanken sie auf rund 24 KB, in einem Lauf auf 8,5 KB. Ohne Bluetooth
+  in der Firmware sind es rund 143 KB. Das ist ein knappes Polster: Fehler sind möglich.
 
 ## Einrichten
 
