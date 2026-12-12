@@ -24,13 +24,14 @@ durch die des ES3C28P. Die Werte für das Board stammen aus dem Tessera-Pull Req
 
 ## Was funktioniert
 
-Geprüft an einem Board mit ESPHome 2026.11.2:
+Geprüft an einem Board mit ESPHome 2026.11.2 und 2026.11.3:
 
 - Display, Touch und WLAN-Verbindung zu Home Assistant
 - Kachel-Aktionen und Seitenwechsel
 - Voice-Assistent: Weckwort auf dem Bildschirm, Antwort von Home Assistant über den Lautsprecher
-- Sechs Weckwörter zur Auswahl: Okay Nabu, Hey Jarvis, Hey Mycroft, Alexa, Okay Computer und
-  Hey Home Assistant. Ob die drei letzten zuverlässig erkannt werden, ist am Board noch nicht geprüft.
+- Sieben Weckwörter zur Auswahl: Okay Nabu, Hey Jarvis, Hey Mycroft, Alexa, Okay Computer,
+  Hey Home Assistant und Hey Peppa Pig. Ob die vier letzten zuverlässig erkannt werden, ist am Board
+  noch nicht geprüft.
 - Tipp-Sound: eingebaut, ob er hörbar ist, wurde nicht bestätigt
 
 ## Einschränkungen
@@ -41,11 +42,10 @@ Geprüft an einem Board mit ESPHome 2026.11.2:
   2,8-Zoll-Display. Das Raster bei 2 Spalten und 3 Zeilen lassen.
 - **Keine Kacheln mit Kamerabildern.** Das Display ist dafür zu klein.
 - **Nicht angebunden:** die BOOT-Taste als Standby-Taste, die RGB-LED und der MicroSD-Slot.
-- **Bluetooth-Proxy, standardmäßig ausgeschaltet.** Er ist in die Firmware eingebaut und lässt sich am Gerät mit
-  dem Schalter **Bluetooth proxy** einschalten. Die Anleitung des Plugins sieht ihn nur für Boards mit ESP32-P4 vor.
-  Auf diesem Board (ESP32-S3) blieben im Test mit ausgeschaltetem Proxy nach dem Start rund 46 KB Arbeits-speicher
-  im Chip frei. Beim Start der Spracherkennung sanken sie auf rund 24 KB, in einem Lauf auf 8,5 KB. Ohne Bluetooth
-  in der Firmware sind es rund 143 KB. Das ist ein knappes Polster: Fehler sind möglich.
+- **Kein Bluetooth-Proxy.** Er lässt sich auf diesem Board zwar starten, kostet aber viel Arbeits-speicher im Chip:
+  Mit ihm in der Firmware blieben nach dem Start rund 46 KB frei, beim Start der Spracherkennung rund 24 KB,
+  in einem Lauf 8,5 KB. Ohne ihn sind es rund 137 KB und rund 121 KB. Die Anleitung des Plugins sieht ihn
+  ohnehin nur für Boards mit ESP32-P4 vor. Er ist deshalb nicht eingebaut.
 
 ## Einrichten
 
@@ -59,12 +59,20 @@ Geprüft an einem Board mit ESPHome 2026.11.2:
    esphome run esp-screen-kinderzimmer.yaml
    ```
 
-   Tessera verlangt mindestens ESPHome 2026.11.1.
+   Tessera verlangt eine Version der Reihe 2026.11 (mindestens 2026.11.1). Mit einer Version 2026.12
+   verweigert die Tessera-Firmware den Build.
 4. In Home Assistant den Bildschirm unter **Einstellungen → Geräte & Dienste → ESPHome** mit seiner
    IP-Adresse und dem Schlüssel `esp_screen_kinderzimmer__encryption_key` hinzufügen.
 5. Am Gerät unter **Konfigurieren** erlauben, dass es Aktionen ausführen darf.
 
 Der Name des Bildschirms und das WLAN lassen sich in `esp-screen-kinderzimmer.yaml` ändern.
+
+## Liegend oder stehend
+
+Der Bildschirm wird liegend gebaut (320 × 240 Pixel, Raster 2 Spalten und 3 Zeilen). In
+`esp-screen-kinderzimmer.yaml` steht dafür `LVGL_ROTATION: "90"`. Mit `LVGL_ROTATION: "0"` wird er stehend gebaut
+(240 × 320 Pixel, Raster 1 Spalte und 4 Zeilen). Ob Tessera das Hochformat im Editor richtig vorschaut, ist nicht
+geprüft.
 
 ## Lizenz
 

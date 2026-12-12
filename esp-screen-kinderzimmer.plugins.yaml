@@ -4,6 +4,10 @@
 # Was die Plugins brauchen, bringt die Firmware dieses Bildschirms mit (Lautsprecher, Mikrofon, Mediaplayer).
 # Tessera verwaltet diese Datei bei diesem Bildschirm nicht von selbst, weil das Board nicht in seiner Liste steht.
 # Alles was unten nach den Paketen steht, ergänzt die Plugins für dieses Board.
+#
+# Nicht eingebaut: der Bluetooth-Proxy (plugins/bt_proxy). Die Anleitung des Plugins sieht ihn nur fuer Boards mit
+# ESP32-P4 vor. Auf diesem Board (ESP32-S3) liess er sich zwar starten, liess aber zu wenig Arbeits-Speicher im Chip
+# frei (siehe README).
 
 packages:
   plugin_voice_assist:
@@ -19,16 +23,6 @@ packages:
     refresh: never
     files:
       - path: plugins/tap_sound/plugin.yaml
-  # ESPHome-Bluetooth-Proxy mit einem Schalter am Gerät ("Bluetooth proxy"), um ihn ein- und auszuschalten.
-  # Die Plugin-Anleitung sieht ihn nur fuer Boards mit ESP32-P4 vor. Auf diesem Board (ESP32-S3) startet er zwar,
-  # lässt aber mit eingeschaltetem Proxy nur etwa ein Drittel des Arbeits-Speichers im Chip frei.
-  # Ohne den Teil "Wi-Fi-Chip-Update" (parts/c6_update), der nur zum ESP32-C6 der P4-Boards gehört.
-  plugin_bt_proxy:
-    url: https://github.com/maxgramser/tessera-plugins
-    ref: f6687c864a3e9e7454d0a84c6dbae76ce878b8ff  # bt_proxy 0.2.0
-    refresh: never
-    files:
-      - path: plugins/bt_proxy/plugin.yaml
 
 external_components:
   - source:
@@ -43,18 +37,12 @@ external_components:
       ref: f6687c864a3e9e7454d0a84c6dbae76ce878b8ff
       path: plugins/tap_sound/components
     refresh: never
-  - source:
-      type: git
-      url: https://github.com/maxgramser/tessera-plugins
-      ref: f6687c864a3e9e7454d0a84c6dbae76ce878b8ff
-      path: plugins/bt_proxy/components
-    refresh: never
 
 # ---------------------------------------------------------------------------
 # Weitere Weckwörter für den Voice-Assistenten.
-# Das Plugin bringt Okay Nabu, Hey Jarvis und Hey Mycroft mit. Hier kommen Alexa (offizielles Modell) und zwei
-# experimentelle Modelle dazu. Von den experimentellen sagen ihre Autoren, sie seien nur minimal trainiert und
-# getestet.
+# Das Plugin bringt Okay Nabu, Hey Jarvis und Hey Mycroft mit. Hier kommt Alexa (offizielles Modell) und die
+# experimentellen Modelle des ESPHome-Modellverzeichnisses dazu. Von den experimentellen sagen ihre Autoren, sie
+# seien nur minimal trainiert und getestet.
 # Die drei Blöcke gehören zusammen: Die Reihenfolge in "options" und in "phrases" muss gleich sein.
 # ---------------------------------------------------------------------------
 
@@ -67,12 +55,14 @@ micro_wake_word:
       id: va_okay_computer
     - model: https://raw.githubusercontent.com/esphome/micro-wake-word-models/main/models/v2/experiments/hey_home_assistant.json
       id: va_hey_home_assistant
+    - model: https://raw.githubusercontent.com/esphome/micro-wake-word-models/main/models/v2/experiments/hey_peppa_pig.json
+      id: va_hey_peppa_pig
 
 # Die Auswahl in der Einstellung "Wake phrase"
 select:
   - id: !extend va_wake_phrase
-    options: ["Alexa", "Okay Computer", "Hey Home Assistant"]
+    options: ["Alexa", "Okay Computer", "Hey Home Assistant", "Hey Peppa Pig"]
 
 # Welches Modell zu welcher Auswahl gehört
 voice_assist:
-  phrases: [va_alexa, va_okay_computer, va_hey_home_assistant]
+  phrases: [va_alexa, va_okay_computer, va_hey_home_assistant, va_hey_peppa_pig]
