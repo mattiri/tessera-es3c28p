@@ -29,6 +29,8 @@ Geprüft an einem Board mit ESPHome 2026.11.2:
 - Display, Touch und WLAN-Verbindung zu Home Assistant
 - Kachel-Aktionen und Seitenwechsel
 - Voice-Assistent: Weckwort auf dem Bildschirm, Antwort von Home Assistant über den Lautsprecher
+- Sechs Weckwörter zur Auswahl: Okay Nabu, Hey Jarvis, Hey Mycroft, Alexa, Okay Computer und
+  Hey Home Assistant. Ob die drei letzten zuverlässig erkannt werden, ist am Board noch nicht geprüft.
 - Tipp-Sound: eingebaut, ob er hörbar ist, wurde nicht bestätigt
 
 ## Einschränkungen
