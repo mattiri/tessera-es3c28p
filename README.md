@@ -39,7 +39,8 @@ Geprüft an einem Board mit ESPHome 2026.11.2 und 2026.11.3:
 - **Tessera hält das Board für ein anderes.** Der Bildschirm meldet sich als „Waveshare P4 4 Zoll", weil Tessera
   das Voice-Assistent-Plugin nur für Boards mit Mikrofon und Lautsprecher anbietet. Die Vorschau im
   Tessera-Editor wird deshalb für ein 720 × 720 Pixel großes Display gezeichnet und passt nicht zum
-  2,8-Zoll-Display. Das Raster bei 2 Spalten und 3 Zeilen lassen.
+  2,8-Zoll-Display. Das Raster nicht im Editor verändern: stehend 1 Spalte und 4 Zeilen, liegend 2 Spalten
+  und 3 Zeilen.
 - **Keine Kacheln mit Kamerabildern.** Das Display ist dafür zu klein.
 - **Nicht angebunden:** die BOOT-Taste als Standby-Taste, die RGB-LED und der MicroSD-Slot.
 - **Kein Bluetooth-Proxy.** Er lässt sich auf diesem Board zwar starten, kostet aber viel Arbeits-speicher im Chip:
@@ -69,10 +70,10 @@ Der Name des Bildschirms und das WLAN lassen sich in `esp-screen-kinderzimmer.ya
 
 ## Liegend oder stehend
 
-Der Bildschirm wird liegend gebaut (320 × 240 Pixel, Raster 2 Spalten und 3 Zeilen). In
-`esp-screen-kinderzimmer.yaml` steht dafür `LVGL_ROTATION: "90"`. Mit `LVGL_ROTATION: "0"` wird er stehend gebaut
-(240 × 320 Pixel, Raster 1 Spalte und 4 Zeilen). Ob Tessera das Hochformat im Editor richtig vorschaut, ist nicht
-geprüft.
+Der Bildschirm wird stehend gebaut (240 × 320 Pixel, Raster 1 Spalte und 4 Zeilen); so ist er im Einsatz
+getestet. In `esp-screen-kinderzimmer.yaml` steht dafür `LVGL_ROTATION: "0"`. Mit `LVGL_ROTATION: "90"` wird er
+liegend gebaut (320 × 240 Pixel, Raster 2 Spalten und 3 Zeilen). Ob Tessera das Layout im Editor richtig
+vorschaut, ist in beiden Fällen nicht geprüft.
 
 ## Lizenz
 

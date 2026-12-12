@@ -35,8 +35,8 @@ substitutions:
   PANEL_H: "320"
   DISPLAY_DPI: "143"
   ROTATION_LANDSCAPE: "90"          # liegend wird das Panel um 90 Grad gedreht (320 x 240)
-  # "0" baut den Bildschirm stehend (240 x 320), "90" liegend.
-  LVGL_ROTATION: "90"
+  # Ausrichtung beim Start: "0" steht fuer stehend (240 x 320), "90" fuer liegend (320 x 240).
+  LVGL_ROTATION: "0"
   GRID_COLS: "2"                    # Kachelraster liegend: 2 Spalten, 3 Zeilen
   GRID_ROWS: "3"
   GRID_COLS_PORTRAIT: "1"           # Kachelraster stehend: 1 Spalte, 4 Zeilen
