@@ -74,6 +74,17 @@ display:
 logger:
   hardware_uart: USB_SERIAL_JTAG
 
+# Eine Schaltflaeche in Home Assistant, die den Sprachassistenten ohne Weckwort beginnen laesst:
+# Ein Klick auf "Assistent starten" oeffnet das Fenster des Assistenten und das Board hoert zu,
+# so wie ein Tipp auf die Kachel des Assistenten.
+button:
+  - platform: template
+    id: assistant_start
+    name: "Assistent starten"
+    icon: mdi:microphone
+    on_press:
+      - voice_assistant.start:
+
 # ---------------------------------------------------------------------------
 # Die BOOT-Taste mit einem Schalter in Home Assistant.
 # Das Tessera-Paket features/standby-key.yaml legt die Taste als Entitaet "Button" an und laesst jeden Druck
@@ -117,6 +128,7 @@ binary_sensor:
 
 # Die RGB-Leuchtdiode auf der Vorderseite (WS2812 an GPIO42). In Home Assistant erscheint sie als
 # Licht "LED": ein- und ausschalten, Farbe und Helligkeit. Nach jedem Start ist sie aus.
+# Die Effekte laufen auf dem Board selbst; in Home Assistant stehen sie in der Effekt-Auswahl der LED.
 light:
   - platform: esp32_rmt_led_strip
     id: board_led
@@ -126,3 +138,18 @@ light:
     chipset: WS2812
     rgb_order: GRB
     restore_mode: ALWAYS_OFF
+    effects:
+      # Sanftes Auf- und Abblenden in der eingestellten Farbe.
+      - pulse:
+          name: Pulsieren
+          transition_length: 1.5s
+          update_interval: 1.5s
+      - pulse:
+          name: Pulsieren langsam
+          transition_length: 3s
+          update_interval: 3s
+      # Wechselt in Abstaenden die Farbe.
+      - random:
+          name: Farbwechsel
+          transition_length: 2s
+          update_interval: 5s

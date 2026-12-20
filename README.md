@@ -36,8 +36,9 @@ Geprüft an einem Board mit ESPHome 2026.11.2 und 2026.11.3:
   nicht geprüft.
 - Tipp-Sound: eingebaut, ob er hörbar ist, wurde nicht bestätigt
 - Update über das WLAN
-- BOOT-Taste und RGB-Leuchtdiode als Entitäten in Home Assistant (siehe unten). Ob Taste und Leuchtdiode auf dem
-  Board reagieren, ist noch nicht am Gerät geprüft; nur ihre Entitäten wurden abgefragt.
+- BOOT-Taste, RGB-Leuchtdiode mit Effekten und eine Schaltfläche für den Sprachassistenten als Entitäten in
+  Home Assistant (siehe unten). Ob Taste, Leuchtdiode und Schaltfläche am Board reagieren, ist noch nicht am Gerät
+  geprüft; nur ihre Entitäten und die Effekt-Liste wurden abgefragt.
 
 ## Taste und Leuchtdiode
 
@@ -46,6 +47,14 @@ Geprüft an einem Board mit ESPHome 2026.11.2 und 2026.11.3:
 | **Button** | Zeigt an, solange die BOOT-Taste gedrückt ist; geeignet für Automationen |
 | **Button as standby** | Schalter: Ein Druck auf die Taste schaltet den Standby aus oder weckt den Bildschirm, solange er eingeschaltet ist |
 | **LED** | Licht: die RGB-Leuchtdiode auf der Vorderseite, mit Farbe und Helligkeit; nach jedem Start aus |
+| **Assistent starten** | Schaltfläche: Der Sprachassistent beginnt zuzuhören, als wäre das Weckwort gesagt worden |
+
+Die LED hat drei Effekte, die auf dem Board laufen: **Pulsieren**, **Pulsieren langsam** und **Farbwechsel**. Das
+Pulsieren nimmt die Farbe, die gerade eingestellt ist. Zustand der LED mitsamt Farbe und Effekt lässt sich in
+Home Assistant als Szene speichern.
+
+Ob **Assistent starten** den Assistenten genauso zuverlässig beginnt wie ein Weckwort, ist am Board noch nicht
+geprüft.
 
 Die Taste ist über das Tessera-Paket für Standby-Tasten eingebunden, die Leuchtdiode direkt über ESPHome, weil
 Tessera für diesen Typ keine Vorlage hat. Anders als bei den offiziellen Tessera-Boards lässt sich der Standby über
