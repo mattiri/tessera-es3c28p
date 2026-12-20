@@ -73,3 +73,56 @@ display:
 #   esphome logs esp-screen-kinderzimmer.yaml --device /dev/cu.usbmodemXXXX
 logger:
   hardware_uart: USB_SERIAL_JTAG
+
+# ---------------------------------------------------------------------------
+# Die BOOT-Taste mit einem Schalter in Home Assistant.
+# Das Tessera-Paket features/standby-key.yaml legt die Taste als Entitaet "Button" an und laesst jeden Druck
+# den Standby ausloesen. Hier wird dieselbe Taste ersetzt (so macht es Tessera bei anderen Boards auch):
+# Der Standby wird nur ausgeloest, wenn der Schalter "Button as standby" eingeschaltet ist. Der Zustand der
+# Taste ("Button") ist in Home Assistant immer abfragbar.
+# ---------------------------------------------------------------------------
+
+switch:
+  - platform: template
+    id: button_as_standby
+    name: "Button as standby"
+    icon: mdi:power-sleep
+    entity_category: config
+    optimistic: true
+    # Der zuletzt gewaehlte Zustand bleibt nach einem Neustart erhalten; beim allerersten Start eingeschaltet.
+    restore_mode: RESTORE_DEFAULT_ON
+
+binary_sensor:
+  - id: !remove board_button
+  - platform: gpio
+    id: board_button
+    name: "Button"
+    pin: ${STANDBY_KEY}
+    # Die Kontakte prellen ein paar Millisekunden.
+    filters:
+      - delayed_on_off: 20ms
+    on_press:
+      - if:
+          condition:
+            switch.is_on: button_as_standby
+          then:
+            - script.execute: standby_key
+
+# ---------------------------------------------------------------------------
+# Weitere Hardware des Boards: die RGB-Leuchtdiode, direkt ueber ESPHome.
+# Die Angabe stammt aus dem Tessera-Pull Request #485 (dort an einem echten Board geprueft).
+# Die BOOT-Taste ist anders angebunden: als Standby-Taste ueber das Tessera-Paket
+# features/standby-key.yaml (siehe esp-screen-kinderzimmer.yaml).
+# ---------------------------------------------------------------------------
+
+# Die RGB-Leuchtdiode auf der Vorderseite (WS2812 an GPIO42). In Home Assistant erscheint sie als
+# Licht "LED": ein- und ausschalten, Farbe und Helligkeit. Nach jedem Start ist sie aus.
+light:
+  - platform: esp32_rmt_led_strip
+    id: board_led
+    name: "LED"
+    pin: GPIO42
+    num_leds: 1
+    chipset: WS2812
+    rgb_order: GRB
+    restore_mode: ALWAYS_OFF

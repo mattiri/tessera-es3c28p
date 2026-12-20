@@ -36,6 +36,22 @@ Geprüft an einem Board mit ESPHome 2026.11.2 und 2026.11.3:
   nicht geprüft.
 - Tipp-Sound: eingebaut, ob er hörbar ist, wurde nicht bestätigt
 - Update über das WLAN
+- BOOT-Taste und RGB-Leuchtdiode als Entitäten in Home Assistant (siehe unten). Ob Taste und Leuchtdiode auf dem
+  Board reagieren, ist noch nicht am Gerät geprüft; nur ihre Entitäten wurden abgefragt.
+
+## Taste und Leuchtdiode
+
+| Entität in Home Assistant | Funktion |
+| --- | --- |
+| **Button** | Zeigt an, solange die BOOT-Taste gedrückt ist; geeignet für Automationen |
+| **Button as standby** | Schalter: Ein Druck auf die Taste schaltet den Standby aus oder weckt den Bildschirm, solange er eingeschaltet ist |
+| **LED** | Licht: die RGB-Leuchtdiode auf der Vorderseite, mit Farbe und Helligkeit; nach jedem Start aus |
+
+Die Taste ist über das Tessera-Paket für Standby-Tasten eingebunden, die Leuchtdiode direkt über ESPHome, weil
+Tessera für diesen Typ keine Vorlage hat. Anders als bei den offiziellen Tessera-Boards lässt sich der Standby über
+die Taste abschalten; das ist in `esp-screen-kinderzimmer.local.yaml` eingerichtet.
+
+Die Anschlüsse stammen aus dem Tessera-Pull Request #485: die Taste an GPIO0, die Leuchtdiode an GPIO42.
 
 ## Weckwörter
 
@@ -74,7 +90,8 @@ Einiges ist dabei zu wissen:
   2,8-Zoll-Display. Das Raster nicht im Editor verändern: stehend 1 Spalte und 4 Zeilen, liegend 2 Spalten
   und 3 Zeilen.
 - **Keine Kacheln mit Kamerabildern.** Das Display ist dafür zu klein.
-- **Nicht angebunden:** die BOOT-Taste als Standby-Taste, die RGB-LED und der MicroSD-Slot.
+- **Nicht angebunden:** der MicroSD-Slot. Weder Tessera noch Home Assistant haben dafür eine Verwendung, und die
+  Belegung seiner Anschlüsse ist nicht vollständig bekannt.
 - **Kein Bluetooth-Proxy.** Er lässt sich auf diesem Board zwar starten, kostet aber viel Arbeits-speicher im Chip:
   Mit ihm in der Firmware blieben nach dem Start rund 46 KB frei, beim Start der Spracherkennung rund 24 KB,
   in einem Lauf 8,5 KB. Ohne ihn sind es rund 137 KB und rund 121 KB. Die Anleitung des Plugins sieht ihn

@@ -37,6 +37,9 @@ substitutions:
   ROTATION_LANDSCAPE: "90"          # liegend wird das Panel um 90 Grad gedreht (320 x 240)
   # Ausrichtung beim Start: "0" steht fuer stehend (240 x 320), "90" fuer liegend (320 x 240).
   LVGL_ROTATION: "0"
+  # Die BOOT-Taste des Boards (GPIO0) als Standby-Taste: Ein Druck schaltet den Bildschirm in den Standby
+  # oder weckt ihn. In Home Assistant ist sie die Entitaet "Button".
+  STANDBY_KEY_PIN: GPIO0
   GRID_COLS: "2"                    # Kachelraster liegend: 2 Spalten, 3 Zeilen
   GRID_ROWS: "3"
   GRID_COLS_PORTRAIT: "1"           # Kachelraster stehend: 1 Spalte, 4 Zeilen
@@ -60,6 +63,7 @@ packages:
     refresh: 1h
     files:
       - packages/guition.yaml                            # das Tessera-Grundprofil (Kern + Board)
+      - packages/features/standby-key.yaml               # die BOOT-Taste als Standby-Taste und Entitaet "Button"
       - packages/hardware/parts/es8311-voice.yaml        # Mikrofon und Lautsprecher ueber den ES8311
       - packages/hardware/parts/amplifier.yaml           # der Lautsprecher-Verstaerker
   local_overrides: !include esp-screen-kinderzimmer.local.yaml  # die Hardware des ES3C28P
