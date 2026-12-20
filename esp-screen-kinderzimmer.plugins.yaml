@@ -57,12 +57,32 @@ micro_wake_word:
       id: va_hey_home_assistant
     - model: https://raw.githubusercontent.com/esphome/micro-wake-word-models/main/models/v2/experiments/hey_peppa_pig.json
       id: va_hey_peppa_pig
+    # Modell "Hey Bob" (Nr. 1199) aus der Bibliothek von microwakeword.com. Es reagiert nach einem Test am
+    # Mikrofon auch auf "Hey Bobo". Die Seite stellt das Modell beim Bauen bereit; ist sie nicht erreichbar,
+    # schlaegt der Build fehl.
+    # "Hey Bobo": Modell 1199 ("Hey Bob") aus der Bibliothek von microwakeword.com, das nach einem Test am
+    # Mikrofon auch auf "Hey Bobo" reagiert. Es liegt als eigene Kopie im Ordner models/hey_bobo des
+    # ESPHome-Ordners; dort ist nur der Wortlaut fuer die Anzeige in Home Assistant auf "Hey Bobo" geaendert
+    # (siehe README). Ohne diesen Ordner schlaegt der Build fehl.
+    - model: models/hey_bobo/manifest.json
+      id: va_hey_bobo
+    # Weitere Modelle aus der Bibliothek von microwakeword.com (Bezeichnung der Bibliothek in Klammern):
+    # "Hey Google" (Nr. 1582) und "Hi Peppa" (Nr. 2295). Fuer "Computer" das englische Modell (Nr. 1541, 90 %
+    # Erkennungsrate); das deutsche (Nr. 1105) hat am Board nicht zuverlaessig erkannt. Ein Modell fuer
+    # "Hey Peppa" und eines fuer "Okay Google" gibt es dort nicht.
+    - model: https://microwakeword.com/api/models/1582/manifest.json
+      id: va_hey_google
+    - model: https://microwakeword.com/api/models/1541/manifest.json
+      id: va_computer
+    - model: https://microwakeword.com/api/models/2295/manifest.json
+      id: va_hi_peppa
 
 # Die Auswahl in der Einstellung "Wake phrase"
 select:
   - id: !extend va_wake_phrase
-    options: ["Alexa", "Okay Computer", "Hey Home Assistant", "Hey Peppa Pig"]
+    options: ["Alexa", "Okay Computer", "Hey Home Assistant", "Hey Peppa Pig", "Hey Bobo", "Hey Google", "Computer", "Hi Peppa"]
 
-# Welches Modell zu welcher Auswahl gehört
+# Welches Modell zu welcher Auswahl gehoert. Die Reihenfolge muss der Auswahl oben entsprechen;
+# bisher: Okay Nabu, Hey Jarvis, Hey Mycroft, Alexa, Okay Computer, Hey Home Assistant, Hey Peppa Pig, Hey Bobo.
 voice_assist:
-  phrases: [va_alexa, va_okay_computer, va_hey_home_assistant, va_hey_peppa_pig]
+  phrases: [va_alexa, va_okay_computer, va_hey_home_assistant, va_hey_peppa_pig, va_hey_bobo, va_hey_google, va_computer, va_hi_peppa]
